@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbit Ask</title>
+<style>
+*{box-sizing:border-box}
+body{--bg:#0d0e11;--paper:#191a1f;--ink:#faf8f5;--muted:#aaaab4;--border:#303137;--accent:#ff8651;--tile:#141519;color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}
+body.light{--bg:#faf6f0;--paper:#fff;--ink:#242125;--muted:#696268;--border:#ded7d1;--accent:#c34813;--tile:#fffaf5;color-scheme:light}
+header,nav,.row,button,.brand,.tag{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{height:80px;padding:0 5vw;border-bottom:1px solid var(--border)}
+.brand{font-weight:bold;font-size:23px;letter-spacing:-1px}
+.brand svg{width:39px;height:39px;color:var(--accent)}
+button,textarea{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer;padding:9px;border-radius:10px;font-size:14px}
+button:hover{background:var(--border)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+main{width:min(920px,90%);margin:clamp(20px,6vh,88px) auto 48px}
+.hero{position:relative;display:flex;align-items:center;min-height:264px;isolation:isolate}
+canvas{mask-image:radial-gradient(ellipse closest-side,#000 78%,transparent 100%);position:absolute;width:56%;right:-4%;z-index:-1;animation:float 8s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){canvas{animation:none}}
+h1{font-size:clamp(42px,6.1vw,80px);letter-spacing:-.065em;margin:12px 0;line-height:1.08}
+em,.tag{color:var(--accent);font-style:normal}
+.tag{font:bold 12px monospace;letter-spacing:2px;text-transform:uppercase}
+.sub{font-size:17px;color:var(--muted);line-height:1.5;margin:0}
+form,article,dialog{background:var(--paper);border:1px solid var(--border);border-radius:22px;padding:22px;color:var(--ink)}
+form{box-shadow:0 12px 42px #0001;border-color:color-mix(in srgb,var(--border),var(--accent) 20%)}
+form:focus-within{border-color:var(--accent)}
+textarea{width:100%;font-size:19px;line-height:1.5;resize:vertical;min-height:78px;outline:none;display:block;margin-bottom:10px}
+textarea::placeholder{color:var(--muted)}
+#send{background:#ff8750;color:#24150d;padding:13px 20px;border-radius:13px;font-weight:bold}
+#send:hover{background:#ffa477}
+#mode{font-size:13px;color:var(--muted);padding-left:2px}
+#mode:before{content:"";width:7px;height:7px;background:var(--accent);border-radius:100%;box-shadow:0 0 0 4px #ff88501a;margin:0 4px}
+h2{font-size:16px;margin:0}
+#ideas{margin-top:36px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.grid button{position:relative;text-align:left;align-items:flex-start;flex-direction:column;border-radius:16px;background:var(--tile);border:1px solid var(--border);padding:20px;line-height:1.45;font-size:16px;gap:15px}
+.grid button:hover{border-color:var(--accent);transform:translateY(-2px)}
+.grid svg{color:var(--accent);width:24px;height:24px}
+.grid button:nth-child(2) svg{color:#ae92fa}
+.grid button:nth-child(3) svg{color:#49bca6}
+.grid button:after{content:"";width:10px;height:10px;border-top:1.5px solid;border-right:1.5px solid;background:linear-gradient(-45deg,transparent 45%,currentColor 46% 54%,transparent 55%);position:absolute;right:19px;top:14px;color:var(--muted);font-size:19px}
+article{margin-top:24px}
+#answer,#question{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:17px}
+#question{font-size:23px;margin:12px 0}
+#notice{color:var(--accent);line-height:1.5}
+dialog{width:min(460px,92%);line-height:1.6}
+dialog::backdrop{background:#0009}
+#list button{width:100%;text-align:left;overflow-wrap:anywhere}
+footer{text-align:center;color:var(--muted);margin-top:34px;font-size:13px}
+[hidden]{display:none!important}
+body.result .hero,body.result #ideas{display:none}
+@media(max-width:740px){
+header{height:64px}.brand{font-size:19px;gap:4px}.brand svg{width:31px}
+nav{gap:0}nav span{display:none}
+.hero{min-height:0;padding:130px 0 24px}.sub{font-size:15px}
+canvas{width:255px;right:calc(50% - 127px);top:-19px}
+h1{font-size:clamp(36px,10vw,56px)}.tag{font-size:10px}
+form,article{padding:16px}.grid{grid-template-columns:1fr;gap:10px}.grid button{flex-direction:row;align-items:center;font-size:14px;padding:15px 35px 15px 14px;gap:12px}.grid svg{flex-shrink:0}
+#ideas{margin-top:24px}#send{padding:12px}textarea{font-size:16px;min-height:62px}
+}
+</style>
+<header>
+<div class="brand"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="12" fill="currentColor"/><ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-32 20 20)" stroke="var(--bg)" stroke-width="4"/><ellipse cx="20" cy="20" rx="20" ry="6" transform="rotate(-32 20 20)"/></svg>Orbit Ask</div>
+<nav>
+<button id="new" aria-label="New question"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg><span>New question</span></button>
+<button id="recent" aria-label="History"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l3 2"/></svg><span>History</span></button>
+<button id="theme" aria-label="Switch theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button>
+</nav></header>
+<main>
+<section class="hero">
+<canvas width="1040" height="610" aria-hidden="true"></canvas>
+<div><div class="tag" style="font-family:DejaVu Sans,sans-serif">&#10022; &nbsp; AI assistant</div>
+<h1>Ask anything<em>.</em></h1>
+<p class="sub">Explore an idea, solve a problem, or learn something new.</p></div>
+</section>
+<form>
+<textarea aria-label="Your question" placeholder="What’s on your mind?" rows="2" maxlength="8000"></textarea>
+<div class="row"><button id="mode" type="button">Connecting…</button>
+<button id="send">Ask Orbit <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></button></div>
+</form>
+<p role="status" id="notice"></p>
+<section id="ideas"><h2>Try a question</h2><div class="grid"></div></section>
+<article hidden><div class="row"><div class="tag" id="label"></div><button id="copy">Copy answer</button></div><h2 id="question"></h2><div id="answer"></div></article>
+<footer>Enter to send &nbsp; · &nbsp; Shift + Enter for a new line</footer>
+</main>
+<dialog><div class="row"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="list"></div></dialog>
+<script>
+const $ = s => document.querySelector(s)
+function draw(){
+ const c=$('canvas').getContext('2d')
+ c.clearRect(0,0,1040,610)
+ let seed=482
+ const random=()=> (seed=seed*16807%2147483647)/2147483647
+ const light=document.body.classList.contains('light')
+ const star=light?'#743012':'#fff7db'
+ const glow=c.createRadialGradient(567,303,160,567,303,440)
+ glow.addColorStop(0,'#ff600033')
+ glow.addColorStop(1,'#ff600000')
+ c.fillStyle=glow
+ c.fillRect(0,0,1040,610)
+ for(let i=0;i<215;i++){
+  let x=random()*1010+16,y=random()*570+16
+  c.fillStyle=star
+  c.globalAlpha=random()*Math.min(1,x/300)
+  c.fillRect(x,y,3,3)
+ }
+ c.globalAlpha=1
+ for(const [x,y,r] of [[271,174,18],[855,380,13],[760,73,9],[335,499,8]]){
+  c.beginPath()
+  for(let j=0;j<8;j++){
+   const a=j*Math.PI/4, d=j%2?r*.16:r
+   c.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)
+  }
+  c.fill()
+ }
+ c.save()
+ c.translate(566,296)
+ c.rotate(-.38)
+ function rings(front){
+  for(let j=0;j<100;j++){
+   let r=238+j*1.73
+   if(j>66&&j<73)continue
+   c.strokeStyle=j<31?'#ff7b3a':'#ffbf84'
+   c.globalAlpha=.15+random()*.65
+   c.lineWidth=1.8
+   c.beginPath()
+   c.ellipse(0,0,r,r*.182,0,front?0:Math.PI,front?Math.PI:2*Math.PI)
+   c.stroke()
+  }
+  c.globalAlpha=1
+ }
+ rings(false)
+ const sphere=c.createRadialGradient(-128,-148,0,-100,-130,355)
+ ;['#fff1bf','#ffac51','#ff6023','#93250f','#230f19','#0c0b14'].forEach((color,i)=>sphere.addColorStop(i/5,color))
+ c.fillStyle=sphere
+ c.beginPath()
+ c.arc(0,0,188,0,7)
+ c.fill()
+ c.save()
+ c.clip()
+ for(let y=-188;y<188;y++){
+  c.strokeStyle=y%3?'#f98430':'#280809'
+  c.globalAlpha=.04+Math.sin(y/10)*.025+random()*.085
+  c.beginPath()
+  c.moveTo(-195,y)
+  c.quadraticCurveTo(0,y+55,195,y)
+  c.stroke()
+ }
+ for(let i=0;i<65000;i++){
+  c.fillStyle=random()>.5?'#ffe4ac':'#14091a'
+  c.globalAlpha=random()*.32
+  c.fillRect(random()*380-190,random()*380-190,1.8,1.8)
+ }
+ c.restore()
+ rings(true)
+ c.restore()
+}
+document.body.classList.toggle('light',localStorage.theme==='light')
+draw()
+$('#theme').onclick=()=>{
+ localStorage.theme=document.body.classList.toggle('light')?'light':'dark'
+ draw()
+}
+const q=$('textarea'), send=$('#send'), normal=send.innerHTML
+const answer=$('#answer'), notice=$('#notice'), panel=$('article')
+const dialog=$('dialog'), list=$('#list')
+let active, demo=true, records=[]
+const icons=[
+ 'M12 2v2M3 12h18M2 17h20M6 21h12M6 12a6 6 0 0 1 12 0M4 4l2 2M20 4l-2 2',
+ 'M9 18h6m-5 4h4M9 15c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7z',
+ 'M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16'
+]
+fetch('/config').then(r=>r.json()).then(data=>{
+ demo=data.demo
+ $('#mode').textContent=demo?'Demo mode ⓘ':'Gemini ⓘ'
+ data.prompts.forEach((text,i)=>{
+  const b=document.createElement('button')
+  b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'
+  b.append(text)
+  b.onclick=()=>{q.value=text;q.focus();notice.textContent=''}
+  $('.grid').append(b)
+ })
+}).catch(()=>notice.textContent='Start the local server and reload this page.')
+function openPanel(title,detail){
+ $('#title').textContent=title
+ list.textContent=detail
+ dialog.showModal()
+}
+$('#mode').onclick=()=>openPanel(demo?'Demo mode':'Gemini',demo?
+ 'Try one of the three suggested questions to see a prepared answer stream in. To ask your own questions, set GEMINI_API_KEY in the local .env file and restart the server.':
+ 'Each question is sent separately to Gemini. Previous questions stay in this tab until you reload it.')
+$('#close').onclick=()=>dialog.close()
+function show(prompt,text){
+ document.body.classList.add('result')
+ panel.hidden=false
+ $('#question').textContent=prompt
+ $('#label').textContent=demo?'✦ Demo answer':'✦ Orbit Ask'
+ answer.textContent=text
+ $('#copy').textContent='Copy answer'
+ notice.textContent=''
+}
+$('#recent').onclick=()=>{
+ openPanel('History',records.length?'':'Questions from this tab will appear here until you reload.')
+ for(const item of records){
+  const b=document.createElement('button')
+  b.textContent=item.prompt
+  b.onclick=()=>{dialog.close();q.value='';show(item.prompt,item.text)}
+  list.append(b)
+ }
+}
+$('#new').onclick=()=>{
+ document.body.classList.remove('result')
+ q.value=notice.textContent=''
+ panel.hidden=true
+ q.focus()
+}
+$('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(answer.textContent);$('#copy').textContent='Copied'}
+ catch{notice.textContent='Select the answer and copy it manually.'}
+}
+q.onkeydown=e=>{
+ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){
+  e.preventDefault()
+  if(!active)$('form').requestSubmit()
+ }
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ if(active){active.abort();return}
+ const prompt=q.value.trim()
+ if(!prompt){notice.textContent='Enter a question first.';q.focus();return}
+ active=new AbortController()
+ send.textContent='■  Stop'
+ q.readOnly=$('#recent').disabled=$('#new').disabled=$('#copy').disabled=true
+ notice.textContent='Thinking…'
+ panel.hidden=true
+ try{
+  const res=await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),signal:active.signal})
+  if(!res.ok)throw Error((await res.json()).detail||'Please try again.')
+  show(prompt,'')
+  const reader=res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buffer=''
+  while(true){
+   const {done,value}=await reader.read()
+   buffer+=value||''
+   const lines=buffer.split('\n')
+   buffer=done?'':lines.pop()
+   for(const line of lines){
+    if(!line.trim())continue
+    const data=JSON.parse(line)
+    if(data.error)throw Error(data.error)
+    answer.append(data.chunk)
+   }
+   if(done)break
+  }
+  if(!answer.textContent)throw Error('No answer received. Please try again.')
+  q.value=''
+  records.unshift({prompt,text:answer.textContent})
+  records.length=Math.min(records.length,20)
+ }catch(err){
+  notice.textContent=err.name==='AbortError'?'Stopped.':err.message
+ }finally{
+  active=null
+  q.readOnly=$('#recent').disabled=$('#new').disabled=$('#copy').disabled=false
+  send.innerHTML=normal
+ }
+}
+</script>
+</html>
